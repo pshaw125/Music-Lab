@@ -7,7 +7,8 @@
 - [x] Capture the vision, layered composition model and offline requirement.
 - [x] Record part editing and save-as-new behavior.
 - [x] Record expressive tactile controls and preset macros.
-- [ ] Initialize Git and make an initial commit once repository metadata is writable.
+- [x] Initialize Git and make an initial commit.
+- [x] Record engineering and independent review practices.
 - [ ] Decide the smallest playback spike and project setup.
 - [ ] Compare bundled synth/effect capabilities and audition candidate sounds.
 - [ ] Define rhythm representation and the pattern/part boundaries with the project owner.

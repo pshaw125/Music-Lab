@@ -7,6 +7,7 @@ The first milestone is a Mac-first prototype: choose and vary preset parts, arra
 - [Project vision and product model](docs/VISION.md)
 - [Active work and near-term milestones](docs/ROADMAP.md)
 - [Development log](docs/DEVELOPMENT_LOG.md)
+- [Engineering and review practices](docs/ENGINEERING.md)
 - [Sound and asset policy](docs/SOUNDS.md)
 
 This repository currently contains planning documents only. The implementation language and initial audio library are proposed choices until the first feasibility spike validates them.

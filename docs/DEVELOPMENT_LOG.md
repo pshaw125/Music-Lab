@@ -11,3 +11,9 @@ Broad milestones, decisions and changes of direction belong here. Keep detailed 
 - Emphasized tactile controls and expressive preset macros that can eventually expose underlying parameters.
 - Recorded an offline asset requirement and the need to evaluate sound/effect libraries and redistribution rights.
 - Attempted `git init`; the execution environment denied creation of `.git`. Repository initialization and the initial commit remain to be performed locally.
+
+## 2026-11-24 — Development practices
+
+- Initialized the repository and established its GitHub remote.
+- Adopted a cost-conscious review process: routine local checks, independent review for meaningful changes and broader review at milestones or on demand.
+- Established a matter-of-fact writing rule for agent instructions, documentation and code comments.

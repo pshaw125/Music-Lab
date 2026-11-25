@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#171b2b" />
+    <title>Music Lab</title>
+  </head>
+  <body>
+    <main id="app">
+      <p class="eyebrow">MUSIC LAB <span> / </span> AUDIO SPIKE</p>
+      <h1>Find your groove.</h1>
+      <p class="intro">
+        A small beat and a synth riff, ready to play. Change the tempo or key
+        while you listen.
+      </p>
+      <section class="instrument" aria-label="Playback controls">
+        <div class="instrument-heading">
+          <div>
+            <p class="eyebrow">NOW PLAYING</p>
+            <h2>Night drive</h2>
+            <p>Drums + synth · natural minor</p>
+          </div>
+          <span class="indicator" id="indicator">READY</span>
+        </div>
+        <div class="controls">
+          <label for="tempo"
+            >Tempo <output id="tempo-value" for="tempo">128 BPM</output></label
+          >
+          <input id="tempo" type="range" min="70" max="180" value="128" />
+          <div class="range-labels"><span>70</span><span>180</span></div>
+          <label for="key">Key</label>
+          <select id="key"></select>
+        </div>
+        <button id="play" type="button">▶ &nbsp; Play groove</button>
+        <p id="status" class="status" role="status">Ready when you are.</p>
+      </section>
+      <p class="footer">Made to play offline · Sounds synthesized locally</p>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

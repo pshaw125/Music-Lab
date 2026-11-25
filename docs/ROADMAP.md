@@ -1,6 +1,6 @@
 # Active work and roadmap
 
-## Current stage: planning and feasibility
+## Current stage: audio feasibility
 
 **Goal:** establish the product model and validate a small, playable Mac prototype before committing to a larger architecture.
 
@@ -9,7 +9,10 @@
 - [x] Record expressive tactile controls and preset macros.
 - [x] Initialize Git and make an initial commit.
 - [x] Record engineering and independent review practices.
-- [ ] Decide the smallest playback spike and project setup.
+- [x] Establish a TypeScript and native Web Audio playback spike with tempo and key controls.
+- [x] Audition the spike on a Mac.
+- [x] Verify the production build offline.
+- [x] Complete the independent spike review and address its findings.
 - [ ] Compare bundled synth/effect capabilities and audition candidate sounds.
 - [ ] Define rhythm representation and the pattern/part boundaries with the project owner.
 
@@ -25,8 +28,8 @@ Milestones are a direction, not a promise that each feature will land in isolati
 
 ## Proposed technical direction
 
-- TypeScript for application logic and UI, gaining experience relevant to the owner's career interests.
-- Web Audio and Tone.js as the first playback candidates; Tonal as a candidate for theory utilities. Validate the libraries, current versions, behavior and licenses before adopting them.
+- TypeScript for application logic and UI.
+- The spike uses native Web Audio and original synthesis. Evaluate additional audio or theory libraries when a concrete need justifies them.
 - Separate the versioned project model, musical interpretation, playback planning, audio engine and UI. Schedule audio using the audio clock rather than UI timers.
 - Start with Mac; defer iPhone packaging and device-specific work. Keep a backend boundary in mind, but avoid speculative abstractions until a concrete need emerges.
 

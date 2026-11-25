@@ -1,6 +1,6 @@
 # Active work and roadmap
 
-## Current stage: audio feasibility
+## Current stage: audio feasibility and preset audition
 
 **Goal:** establish the product model and validate a small, playable Mac prototype before committing to a larger architecture.
 
@@ -13,13 +13,17 @@
 - [x] Audition the spike on a Mac.
 - [x] Verify the production build offline.
 - [x] Complete the independent spike review and address its findings.
+- [x] Add a second groove to compare preset selection during playback.
+- [x] Audition both grooves during playback.
+- [x] Separate playback timing from browser audio rendering before adding a timeline.
+- [ ] Add a playback timeline for the preset loops. Show one horizontal lane per instrument, with blocks that communicate musical roles such as drum hits and synth phrases. A vertical playhead moves across all lanes in sync with audible playback and wraps with the loop.
 - [ ] Compare bundled synth/effect capabilities and audition candidate sounds.
 - [ ] Define rhythm representation and the pattern/part boundaries with the project owner.
 
 ## Proposed iterations
 
 1. **Mac audio spike:** play a synchronized drum groove and pitched synth riff with tempo and key controls. Test local playback without a network.
-2. **Assemble and vary:** choose preset parts and patterns, adjust volume and a small number of tactile macros, and chain patterns into a loop.
+2. **Assemble and vary:** start with a playback timeline, then choose preset parts and patterns, adjust volume and a small number of tactile macros, and chain patterns into a loop.
 3. **Arrange:** combine channels into sections; duplicate, reorder and play sections as a song. Implement explicit shared-part editing and save-as-new semantics when the relevant editing workflow exists.
 4. **Preserve and share:** save and reopen locally; import/export a versioned project file and render a stereo audio file offline.
 5. **Polish and evaluate:** refine touch-friendly and desktop interactions, sounds and onboarding; decide whether the next iteration should emphasize pattern editing, sound design or phone support.
@@ -31,6 +35,7 @@ Milestones are a direction, not a promise that each feature will land in isolati
 - TypeScript for application logic and UI.
 - The spike uses native Web Audio and original synthesis. Evaluate additional audio or theory libraries when a concrete need justifies them.
 - Separate the versioned project model, musical interpretation, playback planning, audio engine and UI. Schedule audio using the audio clock rather than UI timers.
+- Derive the playback timeline from musical material and synchronize its playhead to the audio clock. The display represents musical events and their roles.
 - Start with Mac; defer iPhone packaging and device-specific work. Keep a backend boundary in mind, but avoid speculative abstractions until a concrete need emerges.
 
 ## Open questions

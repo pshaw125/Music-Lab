@@ -11,19 +11,21 @@
       <p class="eyebrow">MUSIC LAB <span> / </span> AUDIO SPIKE</p>
       <h1>Find your groove.</h1>
       <p class="intro">
-        A small beat and a synth riff, ready to play. Change the tempo or key
-        while you listen.
+        Pick a groove and change the tempo or key while you listen.
       </p>
       <section class="instrument" aria-label="Playback controls">
         <div class="instrument-heading">
           <div>
-            <p class="eyebrow">NOW PLAYING</p>
-            <h2>Night drive</h2>
+            <h2 id="groove-name">Night Drive</h2>
             <p>Drums + synth · natural minor</p>
           </div>
           <span class="indicator" id="indicator">READY</span>
         </div>
         <div class="controls">
+          <div class="groove-control">
+            <label for="groove">Groove preset</label>
+            <select id="groove"></select>
+          </div>
           <label for="tempo"
             >Tempo <output id="tempo-value" for="tempo">128 BPM</output></label
           >

@@ -81,6 +81,9 @@ h2 {
 .controls {
   margin: 36px 0 28px;
 }
+.groove-control {
+  margin-bottom: 26px;
+}
 label {
   display: flex;
   justify-content: space-between;

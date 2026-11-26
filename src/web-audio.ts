@@ -2,10 +2,40 @@ import { midiFrequency, type stepAt } from "./music";
 import type { PlaybackOutput, PlaybackRun } from "./transport";
 
 type GrooveStep = ReturnType<typeof stepAt>;
+type MixChannel = "drums" | "synth";
+type MixLevels = Record<MixChannel, number>;
+type ScheduledVoice = { startTime: number; toneFilter?: BiquadFilterNode };
 const stopFade = 0.01;
+const controlSmoothing = 0.005;
+
+function synthTone(brightness: number) {
+  return {
+    cutoffOffset: (brightness - 0.5) * 3800,
+    resonance: 1 + 6 * brightness,
+  };
+}
 
 export class WebAudioOutput implements PlaybackOutput<GrooveStep> {
   private context: AudioContext | null = null;
+  private run: WebAudioRun | null = null;
+  private readonly levels: MixLevels = { drums: 1, synth: 1 };
+  private brightness = 0.5;
+
+  setLevel(channel: MixChannel, level: number): void {
+    if (!Number.isFinite(level) || level < 0 || level > 1) {
+      throw new RangeError("Volume must be between 0 and 1");
+    }
+    this.levels[channel] = level;
+    this.run?.setLevel(channel, level);
+  }
+
+  setBrightness(brightness: number): void {
+    if (!Number.isFinite(brightness) || brightness < 0 || brightness > 1) {
+      throw new RangeError("Brightness must be between 0 and 1");
+    }
+    this.brightness = brightness;
+    this.run?.setBrightness(brightness);
+  }
 
   async resume(): Promise<void> {
     this.context ??= new AudioContext();
@@ -14,23 +44,65 @@ export class WebAudioOutput implements PlaybackOutput<GrooveStep> {
 
   createRun(): PlaybackRun<GrooveStep> {
     if (!this.context) throw new Error("Audio has not been initialized");
-    return new WebAudioRun(this.context);
+    const run = new WebAudioRun(
+      this.context,
+      this.levels,
+      this.brightness,
+      () => {
+        if (this.run === run) this.run = null;
+      },
+    );
+    this.run = run;
+    return run;
   }
 }
 
 class WebAudioRun implements PlaybackRun<GrooveStep> {
   private readonly output: GainNode;
-  private readonly nodes = new Map<AudioScheduledSourceNode, number>();
+  private readonly channels: Record<MixChannel, GainNode>;
+  private readonly nodes = new Map<AudioScheduledSourceNode, ScheduledVoice>();
   private stopped = false;
 
-  constructor(private readonly context: AudioContext) {
+  constructor(
+    private readonly context: AudioContext,
+    levels: Readonly<MixLevels>,
+    private brightness: number,
+    private readonly onStop: () => void,
+  ) {
     this.output = context.createGain();
     this.output.gain.value = 0.45;
     this.output.connect(context.destination);
+    this.channels = {
+      drums: context.createGain(),
+      synth: context.createGain(),
+    };
+    this.channels.drums.gain.value = levels.drums;
+    this.channels.synth.gain.value = levels.synth;
+    this.channels.drums.connect(this.output);
+    this.channels.synth.connect(this.output);
   }
 
   get currentTime(): number {
     return this.context.currentTime;
+  }
+
+  setLevel(channel: MixChannel, level: number): void {
+    this.channels[channel].gain.setTargetAtTime(
+      level,
+      this.currentTime,
+      controlSmoothing,
+    );
+  }
+
+  setBrightness(brightness: number): void {
+    this.brightness = brightness;
+    const { cutoffOffset, resonance } = synthTone(brightness);
+    const now = this.currentTime;
+    for (const { toneFilter } of this.nodes.values()) {
+      if (!toneFilter) continue;
+      toneFilter.detune.setTargetAtTime(cutoffOffset, now, controlSmoothing);
+      toneFilter.Q.setTargetAtTime(resonance, now, controlSmoothing);
+    }
   }
 
   schedule(event: GrooveStep, time: number): void {
@@ -43,24 +115,31 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
   stop(): void {
     if (this.stopped) return;
     this.stopped = true;
+    this.onStop();
     if (this.nodes.size === 0) {
-      this.output.disconnect();
+      this.disconnect();
       return;
     }
     const now = this.currentTime;
     const silenceTime = now + stopFade;
     this.output.gain.setValueAtTime(this.output.gain.value, now);
     this.output.gain.linearRampToValueAtTime(0, silenceTime);
-    for (const [node, startTime] of this.nodes) {
+    for (const [node, { startTime }] of this.nodes) {
       node.stop(startTime > now ? now : silenceTime);
     }
   }
 
-  private track(source: AudioScheduledSourceNode, time: number): void {
-    this.nodes.set(source, time);
+  private disconnect(): void {
+    this.channels.drums.disconnect();
+    this.channels.synth.disconnect();
+    this.output.disconnect();
+  }
+
+  private track(source: AudioScheduledSourceNode, voice: ScheduledVoice): void {
+    this.nodes.set(source, voice);
     source.onended = () => {
       this.nodes.delete(source);
-      if (this.stopped && this.nodes.size === 0) this.output.disconnect();
+      if (this.stopped && this.nodes.size === 0) this.disconnect();
     };
   }
 
@@ -72,8 +151,8 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     osc.frequency.exponentialRampToValueAtTime(45, time + 0.13);
     gain.gain.setValueAtTime(0.8, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
-    osc.connect(gain).connect(this.output);
-    this.track(osc, time);
+    osc.connect(gain).connect(this.channels.drums);
+    this.track(osc, { startTime: time });
     osc.start(time);
     osc.stop(time + 0.21);
   }
@@ -100,8 +179,8 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     filter.frequency.value = cutoff;
     gain.gain.setValueAtTime(level, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + length);
-    source.connect(filter).connect(gain).connect(this.output);
-    this.track(source, time);
+    source.connect(filter).connect(gain).connect(this.channels.drums);
+    this.track(source, { startTime: time });
     source.start(time);
     source.stop(time + length);
   }
@@ -116,12 +195,14 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     filter.type = "lowpass";
     filter.frequency.setValueAtTime(1700, time);
     filter.frequency.exponentialRampToValueAtTime(380, time + 0.18);
-    filter.Q.value = 4;
+    const { cutoffOffset, resonance } = synthTone(this.brightness);
+    filter.detune.value = cutoffOffset;
+    filter.Q.value = resonance;
     gain.gain.setValueAtTime(0.0001, time);
     gain.gain.linearRampToValueAtTime(0.13, time + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
-    osc.connect(filter).connect(gain).connect(this.output);
-    this.track(osc, time);
+    osc.connect(filter).connect(gain).connect(this.channels.synth);
+    this.track(osc, { startTime: time, toneFilter: filter });
     osc.start(time);
     osc.stop(time + 0.21);
   }

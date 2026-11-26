@@ -27,3 +27,20 @@ Broad milestones, decisions and changes of direction belong here. Keep detailed 
 - The project owner auditioned the presets and prioritized a playback timeline with instrument lanes, blocks that show musical roles and a playhead synchronized to the audio.
 - Separated transport timing from Web Audio rendering. The transport schedules events supplied by the caller against an audio clock. Each Web Audio playback run owns its voices, output and stop fade. Timing tests use a fake output without browser audio nodes.
 - Established a design check for changes that cross module boundaries and added the same focus to independent review. The check covers ownership, dependency direction and verification.
+
+## 2026-11-25 — Playback timeline
+
+- The loop timeline shows kick, snare, hi-hat and synth events in separate lanes on a shared beat ruler. The view reads fractional step position from the transport and wraps it to the selected loop. Tempo changes use the timing of each scheduled step, and Stop returns the playhead to the start.
+- Drum patterns and synth phrases can be selected independently. A full groove preset sets both choices. Playback and the timeline use the same assembled groove.
+- Drum and synth volume can be adjusted independently during playback. Web Audio smooths level changes, and the current mix carries across preset changes and playback restarts.
+
+## 2026-11-26 — Synth brightness
+
+- The synth brightness macro changes filter cutoff and resonance together. The midpoint preserves the original synth tone. Changes apply to active and newly scheduled synth notes, and the setting carries across playback restarts.
+- The project owner validated the brightness and mix controls in the browser on a Mac.
+
+## 2026-11-26 — Two-bar loops
+
+- An optional second preset bar follows the initial groove. The timeline marks the bar boundary and the playhead wraps after the full sequence. The second bar is selected while stopped so the loop length stays fixed for each playback run.
+- The project owner confirmed the two-bar workflow in the live preview.
+- The project owner accepted the stopped-only length control for the first pass and tied live bar insertion and removal to the future drag-and-drop phrase workflow. Live arrangement edits take effect when playback transitions between bars.

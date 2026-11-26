@@ -28,9 +28,6 @@ main {
   font-weight: 750;
   letter-spacing: 0.16em;
 }
-.eyebrow span {
-  color: #e8a897;
-}
 h1 {
   margin: 30px 0 8px;
   font-size: clamp(2.4rem, 7vw, 4rem);
@@ -78,11 +75,134 @@ h2 {
   color: #1a302c;
   background: #a4e6c4;
 }
+.timeline {
+  margin-top: 24px;
+  padding: 14px 12px 12px;
+  background: #1a1d2e;
+  border: 1px solid #45445e;
+  border-radius: 12px;
+}
+.timeline h3 {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+}
+#timeline {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px;
+  --ruler-height: 19px;
+  --lane-height: 22px;
+}
+.timeline-labels {
+  display: grid;
+  grid-auto-rows: var(--lane-height);
+  align-items: center;
+  padding-top: var(--ruler-height);
+  font-size: 0.72rem;
+  color: #cbc7de;
+}
+.timeline-tracks {
+  position: relative;
+}
+.timeline-ruler,
+.timeline-row {
+  display: grid;
+  grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
+}
+.timeline-ruler {
+  height: var(--ruler-height);
+  color: #b8b4cf;
+  font:
+    0.65rem ui-monospace,
+    monospace;
+}
+.timeline-ruler span {
+  padding-left: 4px;
+}
+.timeline-row {
+  height: var(--lane-height);
+  border-bottom: 1px solid #1a1d2e;
+  background: #25283c;
+}
+.timeline-row span {
+  border-left: 1px solid #313449;
+  position: relative;
+}
+.timeline-row .beat-start {
+  border-left-color: #5b5a76;
+}
+.timeline-row .bar-start {
+  border-left: 2px solid #a29bbd;
+}
+.multi-bar .timeline-ruler span {
+  padding-left: 1px;
+}
+.event::after {
+  position: absolute;
+  inset: 4px 1px;
+  border-radius: 2px;
+  background: var(--event-color);
+  content: "";
+}
+.event-kick {
+  --event-color: #efa994;
+}
+.event-snare {
+  --event-color: #e1c17c;
+}
+.event-hat {
+  --event-color: #a0a9d5;
+}
+.event-riff {
+  --event-color: #87d4b3;
+}
+.playhead {
+  position: absolute;
+  z-index: 1;
+  top: var(--ruler-height);
+  bottom: 0;
+  width: 2px;
+  background: #8b849c;
+  pointer-events: none;
+}
+.playhead.moving {
+  background: white;
+  box-shadow: 0 0 6px #ffffff77;
+}
 .controls {
   margin: 36px 0 28px;
 }
 .groove-control {
   margin-bottom: 26px;
+}
+.part-controls {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(125px, 100%), 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.second-bar-control {
+  margin-top: 16px;
+}
+.second-bar-control p {
+  margin: 7px 0 0;
+  color: #b8b4cf;
+  font-size: 0.75rem;
+}
+.volume-controls {
+  margin-top: 24px;
+}
+.volume-controls label {
+  gap: 8px;
+}
+.sound-control {
+  margin-top: 20px;
+}
+.sound-control input {
+  accent-color: #87d4b3;
+}
+.sound-control .range-labels {
+  margin-bottom: 0;
 }
 label {
   display: flex;

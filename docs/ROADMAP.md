@@ -1,8 +1,8 @@
 # Active work and roadmap
 
-## Current stage: audio feasibility and preset audition
+## Current stage: assemble and vary
 
-**Goal:** establish the product model and validate a small, playable Mac prototype before committing to a larger architecture.
+**Goal:** make preset loops easy to see, assemble and vary in the playable Mac prototype.
 
 - [x] Capture the vision, layered composition model and offline requirement.
 - [x] Record part editing and save-as-new behavior.
@@ -16,7 +16,12 @@
 - [x] Add a second groove to compare preset selection during playback.
 - [x] Audition both grooves during playback.
 - [x] Separate playback timing from browser audio rendering before adding a timeline.
-- [ ] Add a playback timeline for the preset loops. Show one horizontal lane per instrument, with blocks that communicate musical roles such as drum hits and synth phrases. A vertical playhead moves across all lanes in sync with audible playback and wraps with the loop.
+- [x] Add a playback timeline with instrument lanes, musical events and a shared playhead that wraps with the loop.
+- [x] Make the preset drum patterns and synth phrases independently selectable during playback.
+- [x] Add independent level controls for drums and synth.
+- [x] Add a synth brightness macro that can be adjusted during playback.
+- [x] Audition the brightness range and independent mix levels on a Mac.
+- [x] Chain two patterns into a longer loop and show the sequence on the timeline.
 - [ ] Compare bundled synth/effect capabilities and audition candidate sounds.
 - [ ] Define rhythm representation and the pattern/part boundaries with the project owner.
 
@@ -24,7 +29,7 @@
 
 1. **Mac audio spike:** play a synchronized drum groove and pitched synth riff with tempo and key controls. Test local playback without a network.
 2. **Assemble and vary:** start with a playback timeline, then choose preset parts and patterns, adjust volume and a small number of tactile macros, and chain patterns into a loop.
-3. **Arrange:** combine channels into sections; duplicate, reorder and play sections as a song. Implement explicit shared-part editing and save-as-new semantics when the relevant editing workflow exists.
+3. **Arrange:** combine channels into sections; duplicate, reorder and play sections as a song. When the timeline supports dragging and dropping phrases, allow bars to be added, inserted or removed during playback. Apply live arrangement edits when playback transitions between bars. Implement explicit shared-part editing and save-as-new semantics when the relevant editing workflow exists.
 4. **Preserve and share:** save and reopen locally; import/export a versioned project file and render a stereo audio file offline.
 5. **Polish and evaluate:** refine touch-friendly and desktop interactions, sounds and onboarding; decide whether the next iteration should emphasize pattern editing, sound design or phone support.
 
@@ -41,6 +46,7 @@ Milestones are a direction, not a promise that each feature will land in isolati
 ## Open questions
 
 - How should rhythm and rests be represented and edited?
+- Where should playback continue at the next bar boundary if an edit removes the currently playing bar?
 - What are the minimum useful controls on a preset, and what should each macro do?
 - Is a part library project-local, shared across projects, or both? What exactly does replacing a reference affect?
 - What content and licenses can be bundled, including synth presets, samples, effect impulse responses and dependencies?

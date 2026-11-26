@@ -19,6 +19,32 @@ describe("transport", () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
+  it("reads the audible position on the scheduled tempo grid", async () => {
+    const { output, run } = fakeOutput<number>();
+    const transport = new Transport(output, (step) => step);
+    expect(transport.position).toBeNull();
+    await transport.start();
+    expect(transport.position).toBe(0);
+
+    const oldDuration = 15 / 128;
+    run.currentTime = 0.06;
+    vi.advanceTimersByTime(25); // Queues step 1 at the old tempo.
+    transport.setTempo(150);
+    run.currentTime = 0.18;
+    vi.advanceTimersByTime(25); // Queues step 2 at the new tempo.
+
+    run.currentTime = 0.05 + 1.5 * oldDuration;
+    expect(transport.position).toBeCloseTo(1.5);
+    run.currentTime = 0.05 + 2 * oldDuration + 0.5 * (15 / 150);
+    expect(transport.position).toBeCloseTo(2.5);
+
+    transport.stop();
+    expect(transport.position).toBeNull();
+    await transport.start();
+    expect(transport.position).toBe(0);
+    transport.stop();
+  });
+
   it("does not create a run after playback is stopped during resume", async () => {
     const { output } = fakeOutput<number>();
     let finish!: () => void;

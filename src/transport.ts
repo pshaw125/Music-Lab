@@ -9,7 +9,12 @@ export interface PlaybackOutput<Event> {
   createRun(): PlaybackRun<Event>;
 }
 
-type StepTiming = { step: number; time: number; duration: number };
+type ScheduledStep<Event> = {
+  step: number;
+  time: number;
+  duration: number;
+  event: Event;
+};
 
 export const stepsPerBeat = 4;
 const lookahead = 0.12;
@@ -23,7 +28,7 @@ export class Transport<Event> {
   private nextTime = 0;
   private tempo = 128;
   private scheduledStepDuration = 60 / this.tempo / stepsPerBeat;
-  private stepTimings: StepTiming[] = [];
+  private scheduledSteps: ScheduledStep<Event>[] = [];
 
   constructor(
     private readonly output: PlaybackOutput<Event>,
@@ -37,16 +42,21 @@ export class Transport<Event> {
     this.tempo = tempo;
   }
 
-  /** Fractional step since the current run started, or null when stopped. */
-  get position(): number | null {
+  /** Fractional step and the scheduled event at the audio clock's current position. */
+  get playback(): { position: number; event: Event | null } | null {
     if (!this.run) return null;
     const now = this.run.currentTime;
-    let current: StepTiming | undefined;
-    for (const timing of this.stepTimings) {
-      if (timing.time > now) break;
-      current = timing;
+    let current: ScheduledStep<Event> | undefined;
+    for (const step of this.scheduledSteps) {
+      if (step.time > now) break;
+      current = step;
     }
-    return current ? current.step + (now - current.time) / current.duration : 0;
+    return current
+      ? {
+          position: current.step + (now - current.time) / current.duration,
+          event: current.event,
+        }
+      : { position: 0, event: null };
   }
 
   async start(): Promise<void> {
@@ -78,15 +88,15 @@ export class Transport<Event> {
     this.timer = null;
     const run = this.run;
     this.run = null;
-    this.stepTimings = [];
+    this.scheduledSteps = [];
     run?.stop();
   }
 
   private schedule(run: PlaybackRun<Event>): void {
     const now = run.currentTime;
     // Keep the current step and the scheduled steps that may still be ahead of the audio clock.
-    while (this.stepTimings[1] && this.stepTimings[1].time <= now) {
-      this.stepTimings.shift();
+    while (this.scheduledSteps[1] && this.scheduledSteps[1].time <= now) {
+      this.scheduledSteps.shift();
     }
     if (this.nextTime < now) {
       // Missed steps still belong to the previous tempo grid.
@@ -98,8 +108,10 @@ export class Transport<Event> {
     }
     const stepDuration = 60 / this.tempo / stepsPerBeat;
     while (this.nextTime < now + lookahead) {
-      run.schedule(this.eventAt(this.step), this.nextTime);
-      this.stepTimings.push({
+      const event = this.eventAt(this.step);
+      run.schedule(event, this.nextTime);
+      this.scheduledSteps.push({
+        event,
         step: this.step,
         time: this.nextTime,
         duration: stepDuration,

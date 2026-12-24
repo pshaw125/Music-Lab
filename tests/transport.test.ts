@@ -22,9 +22,9 @@ describe("transport", () => {
   it("reads the audible position on the scheduled tempo grid", async () => {
     const { output, run } = fakeOutput<number>();
     const transport = new Transport(output, (step) => step);
-    expect(transport.position).toBeNull();
+    expect(transport.playback).toBeNull();
     await transport.start();
-    expect(transport.position).toBe(0);
+    expect(transport.playback?.position).toBe(0);
 
     const oldDuration = 15 / 128;
     run.currentTime = 0.06;
@@ -34,14 +34,14 @@ describe("transport", () => {
     vi.advanceTimersByTime(25); // Queues step 2 at the new tempo.
 
     run.currentTime = 0.05 + 1.5 * oldDuration;
-    expect(transport.position).toBeCloseTo(1.5);
+    expect(transport.playback?.position).toBeCloseTo(1.5);
     run.currentTime = 0.05 + 2 * oldDuration + 0.5 * (15 / 150);
-    expect(transport.position).toBeCloseTo(2.5);
+    expect(transport.playback?.position).toBeCloseTo(2.5);
 
     transport.stop();
-    expect(transport.position).toBeNull();
+    expect(transport.playback).toBeNull();
     await transport.start();
-    expect(transport.position).toBe(0);
+    expect(transport.playback?.position).toBe(0);
     transport.stop();
   });
 
@@ -83,6 +83,28 @@ describe("transport", () => {
     transport.stop();
     vi.advanceTimersByTime(25);
     expect(run.schedule).toHaveBeenCalledOnce();
+  });
+
+  it("reports the queued groove until the next groove reaches the audio clock", async () => {
+    const { output, run } = fakeOutput<(typeof grooves)[number]>();
+    let groove = grooves[0];
+    const transport = new Transport(output, () => groove);
+    await transport.start();
+
+    run.currentTime = 0.06;
+    vi.advanceTimersByTime(25);
+    groove = grooves[1];
+    run.currentTime = 0.18;
+    vi.advanceTimersByTime(25);
+    expect(run.schedule).toHaveBeenLastCalledWith(
+      grooves[1],
+      expect.closeTo(0.05 + 2 * (15 / 128)),
+    );
+    expect(transport.playback?.event).toBe(grooves[0]);
+
+    run.currentTime = 0.29;
+    expect(transport.playback?.event).toBe(grooves[1]);
+    transport.stop();
   });
 
   it("skips missed steps after a delayed scheduler tick", async () => {

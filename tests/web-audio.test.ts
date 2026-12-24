@@ -30,9 +30,9 @@ class FakeNode {
   start(time: number) {
     starts.push(time);
   }
-  stop(time = 0) {
+  stop = vi.fn((time = 0) => {
     stops.push(time);
-  }
+  });
 }
 class FakeContext {
   currentTime = 0;
@@ -166,5 +166,20 @@ describe("Web Audio playback", () => {
     expect(outgoing.disconnect).toHaveBeenCalledOnce();
     expect(context.gains[nextGain]!.disconnect).not.toHaveBeenCalled();
     engine.stop();
+  });
+
+  it("keeps a short voice's original end when stopping near its tail", async () => {
+    const engine = new Transport(new WebAudioOutput(), (step) =>
+      stepAt(step, 2),
+    );
+    await engine.start();
+    const [kick, hat, lead] = context.sources;
+    context.currentTime = 0.09;
+    engine.stop();
+
+    expect(hat?.stop).toHaveBeenCalledOnce();
+    expect(hat?.stop).toHaveBeenCalledWith(expect.closeTo(0.095, 5));
+    expect(kick?.stop).toHaveBeenLastCalledWith(expect.closeTo(0.1, 5));
+    expect(lead?.stop).toHaveBeenLastCalledWith(expect.closeTo(0.1, 5));
   });
 });

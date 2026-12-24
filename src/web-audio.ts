@@ -4,7 +4,11 @@ import type { PlaybackOutput, PlaybackRun } from "./transport";
 type GrooveStep = ReturnType<typeof stepAt>;
 type MixChannel = "drums" | "synth";
 type MixLevels = Record<MixChannel, number>;
-type ScheduledVoice = { startTime: number; toneFilter?: BiquadFilterNode };
+type ScheduledVoice = {
+  startTime: number;
+  endTime: number;
+  toneFilter?: BiquadFilterNode;
+};
 const stopFade = 0.01;
 const controlSmoothing = 0.005;
 
@@ -124,8 +128,9 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     const silenceTime = now + stopFade;
     this.output.gain.setValueAtTime(this.output.gain.value, now);
     this.output.gain.linearRampToValueAtTime(0, silenceTime);
-    for (const [node, { startTime }] of this.nodes) {
-      node.stop(startTime > now ? now : silenceTime);
+    for (const [node, { startTime, endTime }] of this.nodes) {
+      const cutoff = startTime > now ? now : silenceTime;
+      if (cutoff < endTime) node.stop(cutoff);
     }
   }
 
@@ -135,12 +140,17 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     this.output.disconnect();
   }
 
-  private track(source: AudioScheduledSourceNode, voice: ScheduledVoice): void {
-    this.nodes.set(source, voice);
+  private playVoice(
+    source: AudioScheduledSourceNode,
+    voice: ScheduledVoice,
+  ): void {
     source.onended = () => {
       this.nodes.delete(source);
       if (this.stopped && this.nodes.size === 0) this.disconnect();
     };
+    source.start(voice.startTime);
+    this.nodes.set(source, voice);
+    source.stop(voice.endTime);
   }
 
   private kick(time: number): void {
@@ -152,9 +162,7 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     gain.gain.setValueAtTime(0.8, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
     osc.connect(gain).connect(this.channels.drums);
-    this.track(osc, { startTime: time });
-    osc.start(time);
-    osc.stop(time + 0.21);
+    this.playVoice(osc, { startTime: time, endTime: time + 0.21 });
   }
 
   private noise(
@@ -180,9 +188,7 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     gain.gain.setValueAtTime(level, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + length);
     source.connect(filter).connect(gain).connect(this.channels.drums);
-    this.track(source, { startTime: time });
-    source.start(time);
-    source.stop(time + length);
+    this.playVoice(source, { startTime: time, endTime: time + length });
   }
 
   private lead(time: number, note: number): void {
@@ -202,8 +208,10 @@ class WebAudioRun implements PlaybackRun<GrooveStep> {
     gain.gain.linearRampToValueAtTime(0.13, time + 0.01);
     gain.gain.exponentialRampToValueAtTime(0.001, time + 0.2);
     osc.connect(filter).connect(gain).connect(this.channels.synth);
-    this.track(osc, { startTime: time, toneFilter: filter });
-    osc.start(time);
-    osc.stop(time + 0.21);
+    this.playVoice(osc, {
+      startTime: time,
+      endTime: time + 0.21,
+      toneFilter: filter,
+    });
   }
 }

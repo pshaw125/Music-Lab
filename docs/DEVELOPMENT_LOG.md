@@ -44,3 +44,11 @@ Broad milestones, decisions and changes of direction belong here. Keep detailed 
 - An optional second preset bar follows the initial groove. The timeline marks the bar boundary and the playhead wraps after the full sequence. The second bar is selected while stopped so the loop length stays fixed for each playback run.
 - The project owner confirmed the two-bar workflow in the live preview.
 - The project owner accepted the stopped-only length control for the first pass and tied live bar insertion and removal to the future drag-and-drop phrase workflow. Live arrangement edits take effect when playback transitions between bars.
+
+## 2026-11-26 — Assemble and Vary self-review
+
+- The browser entry point derives playback controls from one state, and audio voices share one scheduling path. Stopping a run shortens voices that would outlast its fade and preserves earlier scheduled end times.
+
+## 2026-11-26 — Assemble and Vary independent review
+
+- The independent review verified that a live pattern change could redraw the timeline before audio already queued for playback had reached the playhead. During playback the timeline follows the groove attached to the current scheduled step. While stopped it previews the selected groove.

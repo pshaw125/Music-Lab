@@ -22,6 +22,7 @@
 - [x] Add a synth brightness macro that can be adjusted during playback.
 - [x] Audition the brightness range and independent mix levels on a Mac.
 - [x] Chain two patterns into a longer loop and show the sequence on the timeline.
+- [x] Complete the independent Assemble and Vary review and address its findings.
 - [ ] Compare bundled synth/effect capabilities and audition candidate sounds.
 - [ ] Define rhythm representation and the pattern/part boundaries with the project owner.
 

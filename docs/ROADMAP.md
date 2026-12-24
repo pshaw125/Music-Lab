@@ -1,6 +1,6 @@
 # Active work and roadmap
 
-## Current stage: assemble and vary
+## Completed milestone: assemble and vary
 
 **Goal:** make preset loops easy to see, assemble and vary in the playable Mac prototype.
 
